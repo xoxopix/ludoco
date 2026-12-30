@@ -1,0 +1,81 @@
+/* ==========================================================================
+   LUDOCO — Design Tokens (Apple Studio Typography + Curated Ludo Palette)
+   ========================================================================== */
+
+:root {
+  /* Deep Obsidian Ink Surfaces */
+  --ink-0: #0B0B10;
+  --ink-1: #13131C;
+  --ink-2: #1C1C29;
+  --ink-3: #28283B;
+  --ink-stroke: #07070B;
+  --ink-line: rgba(255, 255, 255, 0.09);
+  --ink-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* Crisp Vinyl Paper & Text */
+  --paper: #FBF9F5;
+  --text-1: #F5F5F7;
+  --text-2: #A1A1B5;
+  --text-3: #6E6E85;
+
+  /* 4 Curated Designer Team Colors */
+  --team-0: #FF4D3D;        /* Coral Vermillion */
+  --team-0-soft: rgba(255, 77, 61, 0.18);
+  --team-0-glow: rgba(255, 77, 61, 0.36);
+  --team-0-ink: #FFFFFF;
+
+  --team-1: #3B82FF;        /* Electric Cobalt */
+  --team-1-soft: rgba(59, 130, 255, 0.18);
+  --team-1-glow: rgba(59, 130, 255, 0.36);
+  --team-1-ink: #FFFFFF;
+
+  --team-2: #14D98E;        /* Luminous Mint */
+  --team-2-soft: rgba(20, 217, 142, 0.18);
+  --team-2-glow: rgba(20, 217, 142, 0.36);
+  --team-2-ink: #041C13;
+
+  --team-3: #FFB800;        /* Warm Marigold */
+  --team-3-soft: rgba(255, 184, 0, 0.18);
+  --team-3-glow: rgba(255, 184, 0, 0.36);
+  --team-3-ink: #171000;
+
+  /* Active Team Accent (updated on turn switch, never animated per frame) */
+  --active-team: var(--team-0);
+  --active-team-ink: var(--team-0-ink);
+
+  /* Apple-Inspired Typography + Comic Impact Display */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-comic: 'Bangers', Impact, 'Arial Narrow', sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, monospace;
+
+  /* Motion Curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* 3D Board Dice Size */
+  --board-dice-size: 64px;
+
+  /* Z-Layers */
+  --z-bg: 0;
+  --z-bg-stickers: 4;
+  --z-stage: 10;
+  --z-hud: 20;
+  --z-dock: 30;
+  --z-fx: 45;
+  --z-kinetic: 60;
+  --z-modal: 80;
+  --z-shutter: 90;
+  --z-toast: 95;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --board-dice-size: 54px;
+  }
+}

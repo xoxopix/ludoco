@@ -1,0 +1,530 @@
+/* ==========================================================================
+   LUDOCO — Lobby Screen (Bespoke Modular Sticker Wordmark + Apple Craft)
+   ========================================================================== */
+
+.screen-lobby {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(16px, 2.8vw, 28px);
+  gap: 20px;
+  pointer-events: none;
+}
+
+.lobby-topbar,
+.lobby-hero,
+.lobby-panel,
+.lobby-footer {
+  pointer-events: auto;
+}
+
+.lobby-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  background: rgba(19, 19, 28, 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--ink-line);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.brand-pill-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.brand-pill-dots i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.brand-pill-dots i:nth-child(1) { background: var(--team-0); }
+.brand-pill-dots i:nth-child(2) { background: var(--team-1); }
+.brand-pill-dots i:nth-child(3) { background: var(--team-2); }
+.brand-pill-dots i:nth-child(4) { background: var(--team-3); }
+
+.lobby-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main 2-Column Editorial Grid */
+.lobby-grid {
+  width: 100%;
+  max-width: 1120px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 440px);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+/* Left Hero */
+.lobby-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(251, 249, 245, 0.08);
+  border: 1.5px solid rgba(251, 249, 245, 0.16);
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+}
+
+.hero-kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--team-2);
+  box-shadow: 0 0 10px var(--team-2);
+}
+
+/* Bespoke Modular Die-Cut Sticker Wordmark (Each letter is its own sculpted vinyl tile) */
+.ludoco-wordmark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: clamp(4px, 0.8vw, 9px);
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.logo-tile {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: clamp(48px, 6.8vw, 84px);
+  height: clamp(58px, 8vw, 98px);
+  border-radius: clamp(14px, 2vw, 22px);
+  border: 3.5px solid var(--paper);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5), inset 0 -4px 0 rgba(0, 0, 0, 0.24);
+  font-size: clamp(32px, 4.8vw, 58px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.logo-tile::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 8px;
+  right: 8px;
+  height: 36%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.logo-tile--0 { background: var(--team-0); color: #FFFFFF; transform: rotate(-5deg); }
+.logo-tile--1 { background: var(--ink-2); color: var(--paper); transform: rotate(3deg) translateY(-4px); }
+.logo-tile--2 { background: var(--team-1); color: #FFFFFF; transform: rotate(-3deg); }
+.logo-tile--3 { background: var(--team-3); color: var(--team-3-ink); transform: rotate(5deg) translateY(-5px); }
+.logo-tile--4 { background: var(--ink-2); color: var(--paper); transform: rotate(-4deg); }
+.logo-tile--5 { background: var(--team-2); color: var(--team-2-ink); transform: rotate(4deg) translateY(-2px); }
+
+/* Tiny die pip inside the first O */
+.logo-tile--3::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-0);
+  opacity: 0.9;
+}
+
+.hero-lead {
+  max-width: 460px;
+  font-size: clamp(15px, 1.55vw, 18px);
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text-2);
+}
+
+/* Sculpted Pawn Parade Showcase */
+.hero-pawns-showcase {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(19, 19, 28, 0.62);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1.5px solid var(--ink-line-strong);
+  border-radius: 20px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.showcase-pawn {
+  width: 38px;
+  height: 46px;
+  transition: transform 200ms var(--ease-out);
+}
+
+.showcase-pawn svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+
+/* Right Setup Card */
+.lobby-panel {
+  padding: clamp(20px, 2.5vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panel-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+
+.panel-status-chip {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(20, 217, 142, 0.14);
+  color: var(--team-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-group--grow {
+  flex: 1;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.profile-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-picker-wrap {
+  position: relative;
+  flex: none;
+}
+
+.avatar-picker-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(11, 11, 16, 0.78);
+  border: 2px solid var(--ink-line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 150ms var(--ease-out), border-color 180ms ease;
+}
+
+.avatar-picker-btn.has-photo {
+  border-color: var(--active-team);
+}
+
+.avatar-picker-btn:active {
+  transform: scale(0.94);
+}
+
+.avatar-picker-preview {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-picker-preview svg {
+  width: 26px;
+  height: 32px;
+}
+
+.avatar-picker-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatar-picker-cam {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-0);
+  border: 2px solid #13131C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-picker-cam svg {
+  width: 10px;
+  height: 10px;
+}
+
+.avatar-clear-btn {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #FF3B30;
+  color: #FFFFFF;
+  border: 2px solid #13131C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms var(--ease-out);
+}
+
+.avatar-clear-btn[hidden] {
+  display: none !important;
+}
+
+.avatar-clear-btn svg {
+  width: 10px;
+  height: 10px;
+}
+
+.avatar-clear-btn:active {
+  transform: scale(0.88);
+}
+
+.field-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+/* Mode Segmented Control (Apple Pill Feel) */
+.segmented-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: rgba(11, 11, 16, 0.72);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 15px;
+}
+
+.segmented-grid--2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.seg-btn {
+  padding: 10px 8px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 150ms var(--ease-out), background-color 160ms ease;
+}
+
+.seg-btn.is-selected {
+  background: var(--ink-2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.seg-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.seg-btn.is-selected .seg-title {
+  color: var(--paper);
+}
+
+.seg-sub {
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* Count Toggle (2P / 3P / 4P) */
+.count-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: rgba(11, 11, 16, 0.72);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 13px;
+}
+
+.count-btn {
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.count-btn.is-selected {
+  background: var(--paper);
+  color: var(--ink-0);
+}
+
+/* Team Pawn Picker */
+.team-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.team-chip {
+  padding: 10px 6px 8px;
+  background: rgba(11, 11, 16, 0.65);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+
+.team-chip-pawn {
+  width: 34px;
+  height: 42px;
+}
+
+.team-chip-pawn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.team-chip-name {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.team-chip.is-selected {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--paper);
+}
+
+.team-chip.is-selected .team-chip-name {
+  color: var(--paper);
+}
+
+.lobby-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.lobby-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-line);
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .team-chip:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+  .showcase-pawn:hover {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .lobby-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    max-width: 520px;
+  }
+  .lobby-hero {
+    align-items: center;
+    text-align: center;
+  }
+  .lobby-footer {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .field-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lobby-topbar .pill-label {
+    display: none;
+  }
+  .lobby-topbar .icon-pill {
+    width: 36px;
+    padding: 0;
+  }
+}

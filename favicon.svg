@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- Seamless 4-way symmetric fused 4-circle clover silhouette -->
+    <path id="clover" d="M32 12.5 C34.8 6.5 40.5 3.5 46.5 3.5 C54.8 3.5 60.5 9.2 60.5 17.5 C60.5 23.5 57.5 29.2 51.5 32 C57.5 34.8 60.5 40.5 60.5 46.5 C60.5 54.8 54.8 60.5 46.5 60.5 C40.5 60.5 34.8 57.5 32 51.5 C29.2 57.5 23.5 60.5 17.5 60.5 C9.2 60.5 3.5 54.8 3.5 46.5 C3.5 40.5 6.5 34.8 12.5 32 C6.5 29.2 3.5 23.5 3.5 17.5 C3.5 9.2 9.2 3.5 17.5 3.5 C23.5 3.5 29.2 6.5 32 12.5 Z"/>
+    <clipPath id="clover-clip">
+      <use href="#clover"/>
+    </clipPath>
+
+    <radialGradient id="c-cobalt" cx="38%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#85B8FF"/>
+      <stop offset="52%" stop-color="#3B82FF"/>
+      <stop offset="100%" stop-color="#1E52CC"/>
+    </radialGradient>
+    <radialGradient id="c-mint" cx="62%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#80F8CC"/>
+      <stop offset="52%" stop-color="#14D98E"/>
+      <stop offset="100%" stop-color="#099660"/>
+    </radialGradient>
+    <radialGradient id="c-coral" cx="38%" cy="66%" r="72%">
+      <stop offset="0%" stop-color="#FF968A"/>
+      <stop offset="52%" stop-color="#FF4D3D"/>
+      <stop offset="100%" stop-color="#C92416"/>
+    </radialGradient>
+    <radialGradient id="c-gold" cx="62%" cy="66%" r="72%">
+      <stop offset="0%" stop-color="#FFE375"/>
+      <stop offset="52%" stop-color="#FFB800"/>
+      <stop offset="100%" stop-color="#CC8800"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 4 Fused Color Quadrants Inside the Smooth Clover Silhouette -->
+  <g clip-path="url(#clover-clip)">
+    <rect x="0" y="0" width="32.5" height="32.5" fill="url(#c-cobalt)"/>
+    <rect x="31.5" y="0" width="32.5" height="32.5" fill="url(#c-mint)"/>
+    <rect x="0" y="31.5" width="32.5" height="32.5" fill="url(#c-coral)"/>
+    <rect x="31.5" y="31.5" width="32.5" height="32.5" fill="url(#c-gold)"/>
+
+    <!-- Soft Inner Specular Curves on Each Lobe -->
+    <circle cx="15.5" cy="14.5" r="4.2" fill="#FFFFFF" fill-opacity="0.34"/>
+    <circle cx="48.5" cy="14.5" r="4.2" fill="#FFFFFF" fill-opacity="0.34"/>
+    <circle cx="15.5" cy="44.5" r="4.2" fill="#FFFFFF" fill-opacity="0.34"/>
+    <circle cx="48.5" cy="44.5" r="4.2" fill="#FFFFFF" fill-opacity="0.34"/>
+
+    <!-- Clean Subtle Dark Seam Lines at the Fusion Center -->
+    <line x1="32" y1="11" x2="32" y2="53" stroke="#0B0B10" stroke-width="2.2" stroke-opacity="0.45"/>
+    <line x1="11" y1="32" x2="53" y2="32" stroke="#0B0B10" stroke-width="2.2" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- Crisp Outer Ink Contour so it Pops on Both Dark & Light Tabs -->
+  <use href="#clover" stroke="#0B0B10" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Minimal Crisp Center Pip -->
+  <circle cx="32" cy="32" r="5" fill="#0B0B10"/>
+  <circle cx="32" cy="32" r="2.2" fill="#FBF9F5"/>
+</svg>

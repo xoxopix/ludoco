@@ -1,0 +1,2123 @@
+/* ==========================================================================
+   LUDOCO — Game Arena, Flat-to-Dynamic 3D Rounded Board, Pawns & Board Dice
+   ========================================================================== */
+
+.screen-game {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
+  width: 100%;
+  max-width: 100vw;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  padding: 10px 16px 14px;
+  gap: 10px;
+}
+
+body[data-screen="game"] {
+  overflow: hidden;
+  height: var(--app-h, 100dvh);
+}
+
+/* ==========================================================================
+   Top Bar
+   ========================================================================== */
+
+.game-topbar {
+  position: relative;
+  z-index: var(--z-hud);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.game-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.btn-back-lobby {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(24, 24, 36, 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--ink-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.btn-back-lobby svg {
+  width: 16px;
+  height: 16px;
+  transform: translateX(-1px);
+}
+
+.btn-back-lobby:active {
+  transform: scale(0.92);
+}
+
+.game-logo-mini {
+  flex: none;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  color: var(--paper);
+}
+
+.match-pill {
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: rgba(19, 19, 28, 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--ink-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.turn-ticker {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(19, 19, 28, 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--active-team);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  width: max-content;
+  max-width: 44vw;
+  transition: border-color 280ms var(--ease-out);
+}
+
+.turn-ticker-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--active-team);
+  flex: none;
+  transition: background-color 280ms var(--ease-out);
+}
+
+.turn-ticker-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-controls {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Main Arena Grid
+   ========================================================================== */
+
+.arena-shell {
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 262px auto 262px;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+}
+
+.hud-column {
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  height: min(690px, 82dvh, 100%);
+  padding: 0;
+}
+
+/* Player HUD Card (Lightweight frosted glass matching Emote Popover at 120fps) */
+.player-card {
+  position: relative;
+  min-width: 0;
+  padding: 12px 13px;
+  background: rgba(19, 19, 28, 0.84);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  contain: layout style;
+  border: 1.5px solid var(--ink-line-strong);
+  border-radius: 18px;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out), opacity 220ms ease;
+}
+
+.player-card.is-disabled > * {
+  opacity: 0.36;
+  filter: grayscale(0.85);
+}
+
+.player-card[data-team="0"].is-active { border-color: var(--team-0); box-shadow: 0 12px 30px var(--team-0-glow); }
+.player-card[data-team="1"].is-active { border-color: var(--team-1); box-shadow: 0 12px 30px var(--team-1-glow); }
+.player-card[data-team="2"].is-active { border-color: var(--team-2); box-shadow: 0 12px 30px var(--team-2-glow); }
+.player-card[data-team="3"].is-active { border-color: var(--team-3); box-shadow: 0 12px 30px var(--team-3-glow); }
+
+.pcard-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pcard-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex: none;
+}
+
+.pcard-actions[hidden],
+.pcard-emote-btn[hidden] {
+  display: none !important;
+}
+
+.pcard-emote-btn,
+.pcard-dice-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.pcard-emote-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ink-line-strong);
+  color: var(--paper);
+}
+
+.pcard-emote-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pcard-emote-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--paper);
+}
+
+.pcard-emote-btn:active {
+  transform: scale(0.92);
+}
+
+.pcard-dice-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ink-line);
+  color: var(--text-2);
+  padding: 4px;
+}
+
+.pcard-dice-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pcard-dice-btn:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.pcard-dice-btn.is-ready {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink-0);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  opacity: 1;
+  animation: card-dice-pulse 1.3s var(--ease-in-out) infinite;
+}
+
+.player-card[data-team="0"] .pcard-dice-btn.is-ready { background: var(--team-0); border-color: var(--paper); color: var(--team-0-ink); }
+.player-card[data-team="1"] .pcard-dice-btn.is-ready { background: var(--team-1); border-color: var(--paper); color: var(--team-1-ink); }
+.player-card[data-team="2"] .pcard-dice-btn.is-ready { background: var(--team-2); border-color: var(--paper); color: var(--team-2-ink); }
+.player-card[data-team="3"] .pcard-dice-btn.is-ready { background: var(--team-3); border-color: var(--paper); color: var(--team-3-ink); }
+
+.pcard-dice-btn.is-ready:active {
+  transform: scale(0.92);
+}
+
+.pcard-dice-btn.is-six {
+  background: rgba(255, 184, 0, 0.22);
+  border-color: var(--team-3);
+  color: var(--team-3);
+  opacity: 1;
+}
+
+@keyframes card-dice-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.pcard-avatar {
+  width: 36px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.pcard-avatar.has-photo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--paper);
+}
+
+.player-card[data-team="0"] .pcard-avatar.has-photo { border-color: var(--team-0); }
+.player-card[data-team="1"] .pcard-avatar.has-photo { border-color: var(--team-1); }
+.player-card[data-team="2"] .pcard-avatar.has-photo { border-color: var(--team-2); }
+.player-card[data-team="3"] .pcard-avatar.has-photo { border-color: var(--team-3); }
+
+.pcard-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pcard-avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pcard-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.pcard-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pcard-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pcard-role-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pcard-turn-tag {
+  display: none;
+  flex: none;
+  padding: 1.5px 5px;
+  border-radius: var(--r-pill);
+  background: var(--active-team);
+  color: var(--active-team-ink);
+  font-weight: 700;
+  font-size: 9.5px;
+}
+
+.pcard-shield-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: #38BDF8;
+  flex: none;
+}
+
+.pcard-shield-tag[hidden] {
+  display: none !important;
+}
+
+.pcard-shield-tag svg {
+  width: 13px;
+  height: 13px;
+}
+
+.player-card.is-shielded {
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.24), inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.player-card.is-active .pcard-turn-tag {
+  display: inline-block;
+}
+
+.pcard-pips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.pcard-pip {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pcard-pip.is-out {
+  background: rgba(251, 249, 245, 0.45);
+}
+
+.player-card[data-team="0"] .pcard-pip.is-done { background: var(--team-0); }
+.player-card[data-team="1"] .pcard-pip.is-done { background: var(--team-1); }
+.player-card[data-team="2"] .pcard-pip.is-done { background: var(--team-2); }
+.player-card[data-team="3"] .pcard-pip.is-done { background: var(--team-3); }
+
+.pcard-timer-track {
+  height: 3.5px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.player-card.is-active .pcard-timer-track {
+  opacity: 1;
+}
+
+.pcard-timer-fill {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+.player-card[data-team="0"] .pcard-timer-fill { background: var(--team-0); }
+.player-card[data-team="1"] .pcard-timer-fill { background: var(--team-1); }
+.player-card[data-team="2"] .pcard-timer-fill { background: var(--team-2); }
+.player-card[data-team="3"] .pcard-timer-fill { background: var(--team-3); }
+
+/* Comic Starburst Emote on Team Yard (Meme SVG + Bangers Onomatopoeia) */
+.pcard-fx-slot {
+  display: none;
+}
+
+.fx-yard-emote {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 32;
+}
+
+.yard-comic-burst {
+  position: relative;
+  width: clamp(134px, 16vw, 174px);
+  height: clamp(94px, 11.2vw, 122px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.56));
+}
+
+.yard-comic-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.yard-comic-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.fx-yard-emote-art {
+  width: clamp(36px, 4.4vw, 46px);
+  height: clamp(36px, 4.4vw, 46px);
+  flex: none;
+}
+
+.fx-yard-emote-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Strip redundant white outer sticker border inside the colored starburst so the icon fuses seamlessly */
+.fx-yard-emote-art svg > circle[stroke="#FBF9F5"],
+.fx-yard-emote-art svg > rect[stroke="#FBF9F5"],
+.fx-yard-emote-art svg > path[stroke="#FBF9F5"]:first-child {
+  stroke: transparent;
+}
+
+.fx-yard-emote-msg {
+  font-family: var(--font-comic);
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 rgba(7, 7, 11, 0.35);
+}
+
+.fx-yard-emote-msg--fused {
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================================================
+   Center Dynamic 3D Board (FLAT at rest, GSAP tilts dynamically on action!)
+   ========================================================================== */
+
+.stage-viewport {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  perspective: 1200px;
+  position: relative;
+}
+
+.stage-camera {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+}
+
+.board-3d-wrap {
+  --board-size: min(690px, 82dvh, calc(100vw - 596px));
+  width: var(--board-size);
+  height: var(--board-size);
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.stage-viewport[data-power-mode="true"] .board-3d-wrap {
+  --board-size: min(636px, 72dvh, calc(100vw - 596px));
+}
+
+.board-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #14141F;
+  border: 3px solid rgba(251, 249, 245, 0.88);
+  border-radius: 26px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+
+.board-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  grid-template-rows: repeat(15, minmax(0, 1fr));
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0D0D15;
+  gap: 3px;
+  padding: 6px;
+}
+
+/* Every single interior cell has crisp Apple-tactile border-radius */
+.cell {
+  position: relative;
+  border-radius: 7px;
+  background: #1B1B2A;
+  display: grid;
+  place-items: center;
+}
+
+.cell--track {
+  background: #1E1E2E;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:where(.cell--track:nth-child(even)) {
+  background: #222234;
+}
+
+/* Colored Home Lanes & Start Tiles */
+.cell.cell--lane-0 { background: rgba(255, 77, 61, 0.24); box-shadow: inset 0 0 0 1.5px rgba(255, 77, 61, 0.65); }
+.cell.cell--lane-1 { background: rgba(59, 130, 255, 0.24); box-shadow: inset 0 0 0 1.5px rgba(59, 130, 255, 0.65); }
+.cell.cell--lane-2 { background: rgba(20, 217, 142, 0.24); box-shadow: inset 0 0 0 1.5px rgba(20, 217, 142, 0.65); }
+.cell.cell--lane-3 { background: rgba(255, 184, 0, 0.24); box-shadow: inset 0 0 0 1.5px rgba(255, 184, 0, 0.65); }
+
+.cell.cell--start-0 { background: var(--team-0); color: var(--team-0-ink); }
+.cell.cell--start-1 { background: var(--team-1); color: var(--team-1-ink); }
+.cell.cell--start-2 { background: var(--team-2); color: var(--team-2-ink); }
+.cell.cell--start-3 { background: var(--team-3); color: var(--team-3-ink); }
+
+.cell-star-svg {
+  width: 58%;
+  height: 58%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(251, 249, 245, 0.88);
+  pointer-events: none;
+}
+
+.cell-star-svg svg,
+.cell-power-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cell-power-svg {
+  width: 74%;
+  height: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.cell.cell--power-extra { color: #14D98E; background: rgba(20, 217, 142, 0.14); box-shadow: inset 0 0 0 2px rgba(20, 217, 142, 0.52); }
+.cell.cell--power-double { color: #FFB800; background: rgba(255, 184, 0, 0.14); box-shadow: inset 0 0 0 2px rgba(255, 184, 0, 0.52); }
+.cell.cell--power-shield { color: #38BDF8; background: rgba(56, 189, 248, 0.14); box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.52); }
+.cell.cell--power-control { color: #C084FC; background: rgba(168, 85, 247, 0.16); box-shadow: inset 0 0 0 2px rgba(168, 85, 247, 0.56); }
+
+.cell--safe-neutral .cell-star-svg {
+  color: var(--team-3);
+}
+
+/* Highlighted Safe Cell when occupied by an active pawn */
+.cell.is-safe-occupied {
+  box-shadow: inset 0 0 0 2px var(--team-2), 0 0 14px rgba(20, 217, 142, 0.55);
+  background: rgba(20, 217, 142, 0.24);
+}
+
+.cell.is-safe-occupied .cell-star-svg {
+  color: #FFFFFF;
+}
+
+/* 4 Corner Home Yards (fully rounded interior geometry) */
+.yard {
+  position: relative;
+  padding: 9%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.yard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image: radial-gradient(#0B0B10 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+}
+
+.yard--0 { background: var(--team-0); }
+.yard--1 { background: var(--team-1); }
+.yard--2 { background: var(--team-2); }
+.yard--3 { background: var(--team-3); }
+
+/* Visual corner slots (slot 0 is ALWAYS Bottom-Left for the local player) */
+.yard-slot--0 { grid-column: 1 / 7; grid-row: 10 / 16; }
+.yard-slot--1 { grid-column: 1 / 7; grid-row: 1 / 7; }
+.yard-slot--2 { grid-column: 10 / 16; grid-row: 1 / 7; }
+.yard-slot--3 { grid-column: 10 / 16; grid-row: 10 / 16; }
+
+.yard-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: #13131E;
+  border: 3px solid var(--paper);
+  border-radius: 15px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  padding: 10%;
+  gap: 10%;
+}
+
+.yard-pad {
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: #090910;
+  border: 0;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+
+.yard-pad.is-finished {
+  background: rgba(20, 217, 142, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(20, 217, 142, 0.55);
+}
+
+.yard--0 .yard-pad.is-finished { background: rgba(255, 77, 61, 0.18); box-shadow: inset 0 0 0 2px var(--team-0); color: var(--team-0); }
+.yard--1 .yard-pad.is-finished { background: rgba(59, 130, 255, 0.18); box-shadow: inset 0 0 0 2px var(--team-1); color: var(--team-1); }
+.yard--2 .yard-pad.is-finished { background: rgba(20, 217, 142, 0.18); box-shadow: inset 0 0 0 2px var(--team-2); color: var(--team-2); }
+.yard--3 .yard-pad.is-finished { background: rgba(255, 184, 0, 0.18); box-shadow: inset 0 0 0 2px var(--team-3); color: var(--team-3); }
+
+.yard-pad-check {
+  width: 52%;
+  height: 52%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.yard-pad-check svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Center 3x3 Custom SVG Crown Home Crest */
+.center-home {
+  grid-column: 7 / 10;
+  grid-row: 7 / 10;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #0D0D15;
+  display: grid;
+  place-items: center;
+}
+
+.center-home-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Sculpted Ludo Pawn Stickers Layer
+   ========================================================================== */
+
+.tokens-layer,
+.board-fx-layer,
+.board-dice-layer,
+.capture-hints-layer,
+.podium-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board-dice-layer {
+  transform-style: preserve-3d;
+}
+
+.capture-hints-layer {
+  z-index: 11;
+}
+
+.tokens-layer {
+  z-index: 12;
+}
+
+.podium-layer {
+  z-index: 16;
+}
+
+.board-fx-layer {
+  z-index: 20;
+  overflow: visible;
+}
+
+.board-dice-layer {
+  z-index: 28;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+}
+
+/* Landing Target Preview (positioned directly in board-surface pixel space) */
+.target-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 9px;
+  border: 2.5px solid var(--paper);
+  background: rgba(251, 249, 245, 0.22);
+  transition: opacity 160ms var(--ease-out);
+}
+
+/* Red Capture Target Reticle on Vulnerable Enemy Tile */
+.capture-target-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9px;
+  border: 2.5px solid #FF3B30;
+  background: rgba(255, 59, 48, 0.24);
+  box-shadow: 0 0 16px rgba(255, 59, 48, 0.65);
+  display: grid;
+  place-items: center;
+  color: #FF3B30;
+  animation: capture-pulse 0.85s var(--ease-in-out) infinite;
+}
+
+.capture-target-marker svg {
+  width: 66%;
+  height: 66%;
+}
+
+@keyframes capture-pulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.95; }
+  50% { transform: scale(1.1); opacity: 0.55; }
+}
+
+/* Red Capture Callout Badge & Emerald/Gold Exact-Finish Callout Badge */
+.token-capture-tag,
+.token-finish-tag {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--paper);
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  display: none;
+  z-index: 5;
+}
+
+.token-capture-tag {
+  background: #FF3B30;
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(255, 59, 48, 0.5);
+}
+
+.token-finish-tag {
+  background: #14D98E;
+  color: #041C13;
+  box-shadow: 0 4px 12px rgba(20, 217, 142, 0.55);
+}
+
+.token.can-capture .token-capture-tag,
+.token.can-finish .token-finish-tag {
+  display: inline-block;
+}
+
+/* Pulsing Center-Wedge Finish Target Marker (when exact roll scores a pawn!) */
+.finish-target-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  border: 2.5px solid #14D98E;
+  background: rgba(20, 217, 142, 0.28);
+  box-shadow: 0 0 16px rgba(20, 217, 142, 0.72);
+  display: grid;
+  place-items: center;
+  color: #FBF9F5;
+  animation: capture-pulse 0.85s var(--ease-in-out) infinite;
+}
+
+.finish-target-marker svg {
+  width: 64%;
+  height: 64%;
+}
+
+/* Center Podium Ranked Pawn Markers */
+.podium-pawn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+/* 1st Place Champion: circular dark/gold emblem with pawn strictly INSIDE the circle, NO "1" badge */
+.podium-pawn--winner {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #232334 0%, #0D0D15 100%);
+  border: 2.5px solid var(--team-3);
+  box-shadow: 0 0 0 3px #0B0B10, 0 8px 22px rgba(0, 0, 0, 0.68), 0 0 18px rgba(255, 184, 0, 0.38);
+  padding: 5px;
+  z-index: 6;
+  overflow: hidden;
+}
+
+.podium-pawn--winner svg {
+  width: 82%;
+  height: 82%;
+}
+
+.podium-pawn--place {
+  width: 30px;
+  height: 34px;
+  z-index: 3;
+}
+
+.podium-pawn--place svg {
+  width: 100%;
+  height: 100%;
+}
+
+.podium-rank-pill {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-0);
+  border: 2px solid var(--ink-0);
+  font-size: 9.5px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.target-preview.is-visible {
+  opacity: 1;
+}
+
+/* Individual Sculpted Ludo Pawn Sticker */
+.token {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 15);
+  height: calc(100% / 15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.token.is-selectable {
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 9;
+}
+
+.token-shadow {
+  display: none;
+}
+
+.token-ring {
+  position: absolute;
+  width: 118%;
+  height: 118%;
+  border-radius: 50%;
+  border: 2.5px solid var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out), border-color 180ms ease;
+}
+
+.token.is-selectable .token-ring {
+  opacity: 0.9;
+  animation: pawn-pulse 1.4s ease-in-out infinite;
+}
+
+.token.is-selectable:active .token-pawn {
+  transform: translate3d(0, -14%, 0) scale(0.92);
+}
+
+/* Active Shield Aura Ring around protected on-board pawns */
+.token.is-shielded .token-ring {
+  opacity: 0.95;
+  border-color: #38BDF8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.72), inset 0 0 8px rgba(56, 189, 248, 0.35);
+}
+
+/* Capture & exact-finish rings always take visual priority over shield aura */
+.token.can-capture .token-ring {
+  border-color: #FF3B30;
+  box-shadow: 0 0 12px rgba(255, 59, 48, 0.72);
+}
+
+.token.can-finish .token-ring {
+  border-color: #14D98E;
+  box-shadow: 0 0 12px rgba(20, 217, 142, 0.72);
+}
+
+@keyframes pawn-pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.9; }
+  50% { transform: scale(1.12); opacity: 0.42; }
+}
+
+/* Solo pawns (in yard or alone on a track tile): base centered cleanly, head rises slightly upward, NO shadow */
+.token-pawn {
+  position: relative;
+  flex: none;
+  width: 104%;
+  height: 126%;
+  transform-origin: center 84%;
+  transform: translate3d(0, -18%, 0);
+  filter: none;
+}
+
+/* Stacked or finished pawns: compact centered pose so multiple pawns never collide */
+.token.is-stacked .token-pawn,
+.token.is-finished .token-pawn {
+  width: 96%;
+  height: 108%;
+  transform: translate3d(0, 0, 0);
+}
+
+.pawn-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   Board-Thrown 3D CSS Cube Dice (Lands ON the board!)
+   ========================================================================== */
+
+.board-dice-shadow {
+  position: absolute;
+  width: calc(var(--board-dice-size) * 1.15);
+  height: calc(var(--board-dice-size) * 0.46);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.65) 0%, transparent 72%);
+  opacity: 0;
+}
+
+.board-dice-rig {
+  position: absolute;
+  width: var(--board-dice-size);
+  height: var(--board-dice-size);
+  transform-style: preserve-3d;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.board-dice-cube {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.dice-face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #FFFFFF 0%, #ECEAE4 100%);
+  border: 3px solid #0B0B10;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  padding: 13%;
+  gap: 0;
+  backface-visibility: hidden;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), inset 0 -3px 6px rgba(0, 0, 0, 0.14);
+}
+
+.dice-face span {
+  width: clamp(6.5px, 1.15vw, 9.5px);
+  height: clamp(6.5px, 1.15vw, 9.5px);
+  border-radius: 50%;
+  background: #111119;
+  place-self: center;
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.5);
+}
+
+.dice-face--1 {
+  transform: rotateY(0deg) translateZ(calc(var(--board-dice-size) / 2));
+  place-items: center;
+}
+.dice-face--1 span {
+  width: clamp(11px, 1.9vw, 15px);
+  height: clamp(11px, 1.9vw, 15px);
+  background: var(--team-0);
+}
+
+.dice-face--2 {
+  transform: rotateY(180deg) translateZ(calc(var(--board-dice-size) / 2));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.dice-face--2 span:nth-child(1) { grid-area: 1 / 1; }
+.dice-face--2 span:nth-child(2) { grid-area: 3 / 3; }
+
+.dice-face--3 {
+  transform: rotateY(90deg) translateZ(calc(var(--board-dice-size) / 2));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.dice-face--3 span:nth-child(1) { grid-area: 1 / 1; }
+.dice-face--3 span:nth-child(2) { grid-area: 2 / 2; }
+.dice-face--3 span:nth-child(3) { grid-area: 3 / 3; }
+
+.dice-face--4 {
+  transform: rotateY(-90deg) translateZ(calc(var(--board-dice-size) / 2));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.dice-face--5 {
+  transform: rotateX(90deg) translateZ(calc(var(--board-dice-size) / 2));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.dice-face--5 span:nth-child(1) { grid-area: 1 / 1; }
+.dice-face--5 span:nth-child(2) { grid-area: 1 / 3; }
+.dice-face--5 span:nth-child(3) { grid-area: 2 / 2; background: var(--team-0); }
+.dice-face--5 span:nth-child(4) { grid-area: 3 / 1; }
+.dice-face--5 span:nth-child(5) { grid-area: 3 / 3; }
+
+.dice-face--6 {
+  transform: rotateX(-90deg) translateZ(calc(var(--board-dice-size) / 2));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  background: linear-gradient(145deg, #FFD447 0%, #FFB800 100%);
+}
+
+/* Board FX Ripples, Illustrated Impact Starbursts & Shards */
+.fx-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+  pointer-events: none;
+}
+
+.fx-impact-sticker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform-origin: center center;
+}
+
+.impact-sticker-wrap {
+  position: relative;
+  width: clamp(92px, 12vw, 132px);
+  height: clamp(64px, 8.2vw, 92px);
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.52));
+}
+
+.impact-sticker-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.impact-sticker-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-comic);
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-shadow: 2px 2px 0 rgba(7, 7, 11, 0.45);
+}
+
+.fx-shard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--paper);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Stage Top Pills (Online Chat + Auto-Play) & Chat Popover
+   ========================================================================== */
+
+.stage-top-bar {
+  position: relative;
+  z-index: var(--z-dock);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+.stage-top-bar:not(:has(> :not([hidden]))) {
+  display: none;
+}
+
+.chat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 13px;
+  background: rgba(19, 19, 28, 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--ink-line-strong);
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--paper);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+
+.chat-pill[hidden] {
+  display: none !important;
+}
+
+.chat-pill[aria-expanded="true"] {
+  background: var(--paper);
+  color: var(--ink-0);
+  border-color: var(--paper);
+}
+
+.chat-pill:active {
+  transform: scale(0.95);
+}
+
+.autoplay-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 12px;
+  background: rgba(19, 19, 28, 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--team-3);
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--paper);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.autoplay-banner[hidden] {
+  display: none !important;
+}
+
+/* Online Chat Popover (Sleek single-pill Apple Messages bar, symmetric 200ms open & close) */
+.chat-popover {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: var(--z-modal);
+  width: min(328px, calc(100vw - 24px));
+  padding: 5px 5px 5px 16px;
+  border-radius: var(--r-pill);
+  background: rgba(19, 19, 28, 0.74);
+  border: 1.5px solid var(--ink-line-strong);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform-origin: top center;
+  opacity: 0;
+  transform: translate3d(-50%, -8px, 0) scale(0.94);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out), border-color 180ms ease;
+  will-change: transform, opacity;
+}
+
+.chat-popover:focus-within {
+  border-color: rgba(251, 249, 245, 0.55);
+}
+
+.chat-popover.is-open {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.chat-popover[hidden] {
+  display: none !important;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--paper);
+}
+
+.chat-input::placeholder {
+  color: var(--text-3);
+}
+
+.chat-input:focus,
+.chat-input:focus-visible {
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.chat-send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink-0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.chat-send-btn svg {
+  width: 15px;
+  height: 15px;
+  transform: translate(-0.5px, 0.5px);
+}
+
+.chat-send-btn:active {
+  transform: scale(0.93);
+}
+
+/* Clean Floating Message Pill Rendered Strictly Over the Sender's Yard (no bottom tail/dot) */
+.fx-yard-chat {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: clamp(136px, 20vw, 196px);
+  padding: 8px 14px;
+  background: rgba(15, 15, 22, 0.96);
+  border: 2px solid var(--paper);
+  border-radius: 18px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56);
+  font-size: clamp(12px, 1.4vw, 13.5px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--paper);
+  text-align: center;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  z-index: 34;
+}
+
+.autoplay-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--team-3);
+}
+
+.autoplay-resume-btn {
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  background: var(--team-3);
+  color: var(--team-3-ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  transition: transform 140ms var(--ease-out);
+}
+
+.autoplay-resume-btn:active {
+  transform: scale(0.95);
+}
+
+/* Emote Popover Drawer (Symmetric 200ms open & close, anchored dynamically near player card) */
+.emote-popover {
+  position: fixed;
+  left: 16px;
+  top: 0;
+  z-index: var(--z-modal);
+  width: min(332px, calc(100vw - 24px));
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: bottom left;
+  opacity: 0;
+  transform: scale(0.92) translate3d(0, 10px, 0);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.emote-popover[data-anchor-v="top"] {
+  transform: scale(0.92) translate3d(0, -10px, 0);
+}
+
+.emote-popover.is-open {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.emote-popover[hidden] {
+  display: none !important;
+}
+
+.emote-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: rgba(11, 11, 16, 0.72);
+  border-radius: 12px;
+  border: 1px solid var(--ink-line);
+}
+
+.emote-tab {
+  padding: 6px 2px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.emote-tab.is-active {
+  background: var(--paper);
+  color: var(--ink-0);
+}
+
+.emote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.emote-card-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 13px;
+  text-align: left;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+
+.emote-card-btn:active {
+  transform: scale(0.95);
+}
+
+.emote-card-art {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.emote-card-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.emote-card-text {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  line-height: 1.15;
+}
+
+/* ==========================================================================
+   Power Mode Dock (Below Board) & Control Face Picker Popover
+   ========================================================================== */
+
+.power-dock {
+  position: relative;
+  z-index: var(--z-hud);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: rgba(19, 19, 28, 0.68);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1.5px solid var(--ink-line-strong);
+  border-radius: 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.power-dock[hidden] {
+  display: none !important;
+}
+
+.power-slot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--ink-line);
+  color: var(--text-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.42;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.power-slot-ico {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.power-slot-ico svg {
+  width: 100%;
+  height: 100%;
+}
+
+.power-slot[data-power="double"].has-stock { color: #FFB800; border-color: rgba(255, 184, 0, 0.45); background: rgba(255, 184, 0, 0.12); opacity: 1; }
+.power-slot[data-power="shield"].has-stock { color: #38BDF8; border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); opacity: 1; }
+.power-slot[data-power="control"].has-stock { color: #C084FC; border-color: rgba(168, 85, 247, 0.48); background: rgba(168, 85, 247, 0.14); opacity: 1; }
+
+.power-slot:disabled {
+  cursor: default;
+}
+
+.power-slot.has-stock:disabled {
+  opacity: 0.65;
+}
+
+.power-slot:not(:disabled):active {
+  transform: scale(0.92);
+}
+
+.power-slot.is-armed {
+  opacity: 1 !important;
+  transform: translateY(-2px);
+}
+
+.power-slot[data-power="double"].is-armed { background: rgba(255, 184, 0, 0.28); border-color: #FFB800; box-shadow: 0 0 18px rgba(255, 184, 0, 0.55); }
+.power-slot[data-power="shield"].is-armed { background: rgba(56, 189, 248, 0.28); border-color: #38BDF8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.55); }
+.power-slot[data-power="control"].is-armed { background: rgba(168, 85, 247, 0.3); border-color: #C084FC; box-shadow: 0 0 18px rgba(168, 85, 247, 0.55); }
+
+.power-slot-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-0);
+  border: 2px solid #0E0E17;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.power-slot-count[hidden] {
+  display: none !important;
+}
+
+/* Control Power Popover (Exact same 200ms symmetric animation as Emote & Chat panels) */
+.power-control-popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-modal);
+  width: 236px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: bottom center;
+  opacity: 0;
+  transform: scale(0.92) translate3d(0, 10px, 0);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.power-control-popover.is-open {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.power-control-popover[hidden] {
+  display: none !important;
+}
+
+.power-control-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.power-control-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.power-control-face {
+  position: relative;
+  height: 54px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid var(--ink-line-strong);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+
+.power-control-face svg {
+  width: 100%;
+  height: 100%;
+}
+
+.power-control-face.is-dim {
+  opacity: 0.34;
+  cursor: not-allowed;
+}
+
+.power-control-face.can-capture {
+  border-color: #FF3B30;
+  background: rgba(255, 59, 48, 0.16);
+}
+
+.power-control-face.can-finish {
+  border-color: #14D98E;
+  background: rgba(20, 217, 142, 0.18);
+  box-shadow: 0 0 12px rgba(20, 217, 142, 0.28);
+}
+
+.power-control-face:not(:disabled):active {
+  transform: scale(0.92);
+}
+
+/* ==========================================================================
+   Online-Only Player Interactions Popover & Projectile FX (100% Additive)
+   ========================================================================== */
+
+.pcard-avatar.is-interactable {
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out);
+}
+
+.pcard-avatar.is-interactable:active {
+  transform: scale(0.92);
+}
+
+.interact-popover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-modal);
+  width: min(312px, calc(100vw - 24px));
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transform-origin: top left;
+  opacity: 0;
+  transform: scale(0.92) translate3d(0, -10px, 0);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.interact-popover[data-anchor-v="bottom"] {
+  transform: scale(0.92) translate3d(0, 10px, 0);
+}
+
+.interact-popover.is-open {
+  opacity: 1;
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.interact-popover[hidden] {
+  display: none !important;
+}
+
+.interact-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 2px;
+}
+
+.interact-target-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.interact-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.interact-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.interact-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 3px 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--ink-line);
+  border-radius: 12px;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+
+.interact-item-btn:active {
+  transform: scale(0.92);
+}
+
+.interact-item-art {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.interact-item-art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.interact-item-lbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-2);
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Viewport Overlay for Avatar-to-Avatar Interaction Projectiles & Impacts */
+.interact-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-kinetic);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-interact-actor,
+.fx-interact-splat,
+.fx-interact-particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 36;
+}
+
+.fx-interact-actor {
+  width: clamp(46px, 5.5vw, 60px);
+  height: clamp(46px, 5.5vw, 60px);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.52));
+}
+
+.fx-interact-splat {
+  width: clamp(64px, 7.2vw, 82px);
+  height: clamp(64px, 7.2vw, 82px);
+  z-index: 35;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.44));
+}
+
+.fx-interact-actor svg,
+.fx-interact-splat svg,
+.fx-interact-particle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.fx-interact-particle {
+  width: 22px;
+  height: 22px;
+  z-index: 37;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pcard-avatar.is-interactable:hover {
+    transform: scale(1.1);
+  }
+  .interact-item-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: translateY(-2px);
+  }
+  .interact-item-btn:hover .interact-item-lbl {
+    color: var(--paper);
+  }
+}
+
+/* ==========================================================================
+   Pointer-Fine Hover Interactions
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .token.is-selectable:hover .token-pawn {
+    transform: translate3d(0, -28%, 0) scale(1.12);
+  }
+  .token.is-selectable.is-stacked:hover .token-pawn {
+    transform: translate3d(0, -10%, 0) scale(1.12);
+  }
+  .pcard-emote-btn:hover,
+  .emote-card-btn:hover,
+  .chat-pill:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.34);
+    transform: translateY(-1.5px);
+  }
+  .chat-pill[aria-expanded="true"]:hover {
+    background: #FFFFFF;
+    color: var(--ink-0);
+  }
+  .chat-send-btn:hover {
+    background: #FFFFFF;
+    transform: scale(1.04);
+  }
+  .pcard-dice-btn.is-ready:hover {
+    transform: scale(1.08);
+  }
+  .power-slot:not(:disabled):hover {
+    transform: translateY(-2px) scale(1.06);
+  }
+  .power-control-face:not(:disabled):hover {
+    background: rgba(168, 85, 247, 0.22);
+    border-color: #C084FC;
+    transform: translateY(-1.5px) scale(1.04);
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Tablet & Mobile Portrait)
+   ========================================================================== */
+
+@media (max-width: 1040px) {
+  .arena-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "p1 p2"
+      "stage stage"
+      "p0 p3";
+    justify-content: stretch;
+    gap: 8px;
+  }
+
+  .stage-viewport {
+    width: 100%;
+    grid-area: stage;
+  }
+
+  .hud-column {
+    display: contents;
+  }
+
+  #hud-player-1 { grid-area: p1; }
+  #hud-player-2 { grid-area: p2; }
+  .stage-viewport { grid-area: stage; }
+  #hud-player-0 { grid-area: p0; }
+  #hud-player-3 { grid-area: p3; }
+
+  .player-card {
+    padding: 8px 10px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .pcard-avatar {
+    width: 28px;
+    height: 32px;
+  }
+
+  .pcard-avatar.has-photo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pcard-name {
+    font-size: 12.5px;
+  }
+
+  .board-3d-wrap {
+    --board-size: min(92vw, calc(var(--app-h, 100dvh) * 0.62), 560px);
+  }
+
+  .stage-viewport[data-power-mode="true"] .board-3d-wrap {
+    --board-size: min(90vw, calc(var(--app-h, 100dvh) * 0.53), 510px);
+  }
+}
+
+@media (max-width: 860px) {
+  .game-logo-mini,
+  .game-controls .pill-label {
+    display: none;
+  }
+
+  .game-controls #btn-toggle-fx {
+    width: 34px;
+    padding: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .screen-game {
+    padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .game-topbar {
+    gap: 6px;
+  }
+
+  .game-logo-mini {
+    display: none;
+  }
+
+  .match-pill {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .podium-pawn--winner {
+    width: 34px;
+    height: 34px;
+    padding: 4px;
+  }
+
+  .btn-back-lobby {
+    width: 30px;
+    height: 30px;
+  }
+
+  .turn-ticker {
+    max-width: 56vw;
+    padding: 5px 11px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .autoplay-banner {
+    padding: 4px 6px 4px 10px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+
+  .autoplay-resume-btn {
+    padding: 4px 9px;
+    font-size: 10.5px;
+  }
+
+  .game-controls {
+    gap: 4px;
+  }
+
+  .game-controls .icon-pill--compact {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .game-controls .icon-pill--compact:not(:has(.pill-label, span:not(.ui-ico))),
+  .game-controls #btn-toggle-fx {
+    width: 30px;
+    padding: 0;
+  }
+
+  .board-3d-wrap {
+    --board-size: min(95vw, calc(var(--app-h, 100dvh) * 0.58));
+  }
+
+  .stage-viewport[data-power-mode="true"] .board-3d-wrap {
+    --board-size: min(92vw, calc(var(--app-h, 100dvh) * 0.48));
+  }
+
+  .power-slot {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .power-slot-ico {
+    width: 21px;
+    height: 21px;
+  }
+
+  .board-surface {
+    border-radius: 20px;
+  }
+
+  .board-grid {
+    border-radius: 17px;
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .cell {
+    border-radius: 5px;
+  }
+
+  .pcard-top {
+    gap: 6px;
+  }
+
+  .pcard-turn-tag {
+    display: none !important;
+  }
+
+  .pcard-actions {
+    gap: 4px;
+  }
+
+  .pcard-emote-btn,
+  .pcard-dice-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .pcard-emote-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .yard-comic-burst {
+    width: 116px;
+    height: 82px;
+  }
+
+  .fx-yard-emote-art {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fx-yard-emote-msg {
+    font-size: 14px;
+  }
+
+  .fx-yard-emote-msg--fused {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 440px) {
+  .match-pill {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token.is-selectable .token-ring,
+  .pcard-dice-btn.is-ready {
+    animation: none;
+  }
+}

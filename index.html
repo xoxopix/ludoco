@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#0B0B10">
+  <meta name="description" content="LUDOCO por Ecuoia Studio — Cuatro colores, un solo trono. Lanza el dado, conquista el tablero y devora a tus rivales.">
+  <title>LUDOCO — Ecuoia Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/lobby.css">
+  <link rel="stylesheet" href="css/board.css">
+</head>
+<body data-screen="lobby" data-fx="full">
+  <!-- Living Studio Canvas & Interactive Vinyl Stickers -->
+  <div class="bg-studio" aria-hidden="true"></div>
+  <div class="bg-ambient-wash" id="bg-ambient-wash" aria-hidden="true"></div>
+  <div class="bg-stickers-layer" id="bg-stickers-layer" aria-hidden="true"></div>
+
+  <!-- Impact Overlays -->
+  <div class="fx-speedlines" id="fx-speedlines" aria-hidden="true"></div>
+  <div class="fx-rgb-flash" id="fx-rgb-flash" aria-hidden="true"></div>
+
+  <!-- Page Intro Curtain -->
+  <div class="intro-curtain" id="intro-curtain" aria-hidden="true">
+    <div class="intro-emblem" id="intro-emblem">
+      <span class="intro-dot intro-dot--0"></span>
+      <span class="intro-dot intro-dot--1"></span>
+      <span class="intro-dot intro-dot--2"></span>
+      <span class="intro-dot intro-dot--3"></span>
+      <span class="intro-label">LUDOCO</span>
+    </div>
+  </div>
+
+  <!-- Multi-Slice GSAP Screen Transition Shutter -->
+  <div class="page-shutter" id="page-shutter" aria-hidden="true">
+    <div class="shutter-slice shutter-slice--0"></div>
+    <div class="shutter-slice shutter-slice--1"></div>
+    <div class="shutter-slice shutter-slice--2"></div>
+    <div class="shutter-slice shutter-slice--3"></div>
+  </div>
+
+  <!-- Fullscreen Impact Kinetic Banner -->
+  <div class="kinetic-slam-layer" id="kinetic-slam-layer" aria-live="polite" aria-atomic="true">
+    <div class="kinetic-slam-word" id="kinetic-slam-word">¡SEIS!</div>
+    <div class="kinetic-slam-sub" id="kinetic-slam-sub">TIRA OTRA VEZ</div>
+  </div>
+
+  <!-- Viewport Overlay for Avatar-to-Avatar Online Interactions (Zero Layout Impact) -->
+  <div class="interact-fx-layer" id="interact-fx-layer" aria-hidden="true"></div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: LOBBY                                                       -->
+  <!-- ===================================================================== -->
+  <main class="screen screen-lobby" id="screen-lobby" aria-label="Inicio de Ludoco">
+    <header class="lobby-topbar">
+      <div class="brand-pill">
+        <span class="brand-pill-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Ecuoia Studio</span>
+      </div>
+      <div class="lobby-topbar-actions">
+        <button class="icon-pill" id="btn-lobby-fx" type="button" aria-label="Alternar intensidad de efectos" title="Intensidad de efectos">
+          <span class="ui-ico" data-ico="spark"></span>
+          <span class="pill-label">FX Full</span>
+        </button>
+        <button class="icon-pill" id="btn-lobby-sound" type="button" aria-label="Alternar sonido" title="Sonido">
+          <span class="ui-ico" data-ico="sound"></span>
+          <span class="pill-label">Sonido</span>
+        </button>
+        <button class="icon-pill" id="btn-lobby-rules" type="button" aria-label="Ver reglas">
+          <span class="ui-ico" data-ico="rules"></span>
+          <span class="pill-label">Reglas</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="lobby-grid">
+      <!-- Left Editorial Hero -->
+      <div class="lobby-hero">
+        <!-- Custom Modular Die-Cut Sticker Wordmark -->
+        <h1 class="ludoco-wordmark" id="ludoco-wordmark" aria-label="LUDOCO">
+          <span class="logo-tile logo-tile--0">L</span>
+          <span class="logo-tile logo-tile--1">U</span>
+          <span class="logo-tile logo-tile--2">D</span>
+          <span class="logo-tile logo-tile--3">O</span>
+          <span class="logo-tile logo-tile--4">C</span>
+          <span class="logo-tile logo-tile--5">O</span>
+        </h1>
+
+        <p class="hero-lead">
+          Cuatro colores. Un solo trono. Lanza el dado, conquista cada casilla y devora a tus rivales antes de que te alcancen.
+        </p>
+
+        <!-- Sculpted Ludo Pawn Parade -->
+        <div class="hero-pawns-showcase" id="hero-pawns-showcase" aria-hidden="true"></div>
+      </div>
+
+      <!-- Right Setup Card -->
+      <div class="lobby-panel studio-card">
+        <div class="panel-header">
+          <h2 class="panel-title">Configura la mesa</h2>
+          <span class="panel-status-chip">Listo</span>
+        </div>
+
+        <!-- Mode Selector (Clean single-line segmented control, no subtitles) -->
+        <div class="field-group">
+          <label class="field-label">Modo</label>
+          <div class="segmented-grid" id="mode-selector" role="radiogroup" aria-label="Modo de juego">
+            <button type="button" class="seg-btn is-selected" data-mode="bots" role="radio" aria-checked="true">
+              <span class="seg-title">Vs Bots</span>
+            </button>
+            <button type="button" class="seg-btn" data-mode="local" role="radio" aria-checked="false">
+              <span class="seg-title">Local</span>
+            </button>
+            <button type="button" class="seg-btn" data-mode="online" role="radio" aria-checked="false">
+              <span class="seg-title">Sala Online</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Avatar + Name + Count (2P / 3P / 4P) -->
+        <div class="field-row">
+          <div class="field-group field-group--grow">
+            <label class="field-label" for="input-player-name">Tu perfil</label>
+            <div class="profile-input-row">
+              <div class="avatar-picker-wrap">
+                <button type="button" class="avatar-picker-btn" id="btn-pick-avatar" aria-label="Elegir foto de perfil" title="Subir foto de perfil (opcional)">
+                  <span class="avatar-picker-preview" id="avatar-picker-preview"></span>
+                  <span class="avatar-picker-cam" data-ico="camera" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="avatar-clear-btn" id="btn-clear-avatar" aria-label="Quitar foto de perfil" title="Quitar foto" data-ico="close" hidden></button>
+                <input type="file" id="input-avatar-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              </div>
+              <input class="studio-input" id="input-player-name" type="text" maxlength="12" value="Player 01" placeholder="Tu nombre" autocomplete="off">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Jugadores</label>
+            <div class="count-toggle" id="count-selector" role="radiogroup" aria-label="Cantidad de jugadores">
+              <button type="button" class="count-btn" data-count="2" role="radio" aria-checked="false">2P</button>
+              <button type="button" class="count-btn" data-count="3" role="radio" aria-checked="false">3P</button>
+              <button type="button" class="count-btn is-selected" data-count="4" role="radio" aria-checked="true">4P</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Pawn Picker -->
+        <div class="field-group">
+          <label class="field-label">Elige tu ficha</label>
+          <div class="team-picker" id="team-picker" role="radiogroup" aria-label="Color de equipo"></div>
+        </div>
+
+        <!-- Single Primary CTA -->
+        <div class="lobby-cta-stack">
+          <button type="button" class="btn-primary" id="btn-start-match">
+            <span>Jugar ahora</span>
+            <span class="btn-primary-arrow" data-ico="arrowRight" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lobby-footer">
+      <span>Atajos: Espacio para lanzar · 1–4 para elegir ficha</span>
+      <span>© Ecuoia Studio</span>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: GAME ARENA                                                  -->
+  <!-- ===================================================================== -->
+  <section class="screen screen-game" id="screen-game" aria-label="Tablero de juego Ludoco" hidden>
+    <header class="game-topbar">
+      <div class="game-brand">
+        <button class="btn-back-lobby" id="btn-exit-game" type="button" aria-label="Salir de la partida" title="Salir de la partida" data-ico="back"></button>
+        <div class="game-logo-mini">LUDOCO</div>
+        <div class="match-pill" id="match-mode-pill">Vs Bots · 4P</div>
+      </div>
+
+      <div class="turn-ticker" id="turn-ticker" aria-live="polite">
+        <span class="turn-ticker-dot" id="turn-ticker-dot"></span>
+        <span class="turn-ticker-text" id="turn-ticker-text">Turno de Player 01</span>
+      </div>
+
+      <div class="game-controls">
+        <button class="icon-pill icon-pill--compact" id="btn-toggle-fx" type="button" title="Intensidad de efectos">
+          <span class="ui-ico" data-ico="spark"></span>
+          <span class="pill-label">FX Full</span>
+        </button>
+        <button class="icon-pill icon-pill--compact" id="btn-game-sound" type="button" aria-label="Sonido" title="Sonido">
+          <span class="ui-ico" data-ico="sound"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Responsive Arena -->
+    <div class="arena-shell" id="arena-shell">
+      <aside class="hud-column hud-column--left" aria-label="Jugadores izquierda">
+        <article class="player-card" id="hud-player-1" data-team="1"></article>
+        <article class="player-card" id="hud-player-0" data-team="0"></article>
+      </aside>
+
+      <!-- Center Flat-to-Dynamic 3D Board Stage -->
+      <div class="stage-viewport" id="stage-viewport">
+        <!-- Floating pills above the board (Online Chat + Local Auto-Play) -->
+        <div class="stage-top-bar" id="stage-top-bar">
+          <button type="button" class="chat-pill" id="btn-toggle-chat" aria-expanded="false" aria-controls="chat-popover" hidden>
+            <span class="ui-ico" data-ico="chat"></span>
+            <span>Chat</span>
+          </button>
+
+          <div class="autoplay-banner" id="autoplay-banner" hidden>
+            <span class="autoplay-dot" aria-hidden="true"></span>
+            <span>Modo automático activo</span>
+            <button type="button" class="autoplay-resume-btn" id="btn-disable-autoplay">Tomar control</button>
+          </div>
+        </div>
+
+        <div class="stage-camera" id="stage-camera">
+          <div class="board-3d-wrap" id="board-3d-wrap">
+            <div class="board-surface" id="board-surface">
+              <div class="board-grid" id="board-grid" role="grid" aria-label="Tablero de Ludo 15 por 15"></div>
+
+              <!-- Landing Target Ghost Preview -->
+              <div class="target-preview" id="target-preview" aria-hidden="true"></div>
+
+              <!-- Red Capture Target Indicators Layer -->
+              <div class="capture-hints-layer" id="capture-hints-layer" aria-hidden="true"></div>
+
+              <!-- Sculpted Ludo Pawns Layer -->
+              <div class="tokens-layer" id="tokens-layer"></div>
+
+              <!-- Center Podium Ranks Layer (1st on crown, 2nd-4th in color wedges) -->
+              <div class="podium-layer" id="podium-layer" aria-hidden="true"></div>
+
+              <!-- Board FX Layer (Ripples, Starburst Stickers, Shards) -->
+              <div class="board-fx-layer" id="board-fx-layer" aria-hidden="true"></div>
+
+              <!-- 3D Dice Thrown Directly ONTO the Board (supports single & Double power twin dice) -->
+              <div class="board-dice-layer" id="board-dice-layer" aria-hidden="true">
+                <div class="board-dice-shadow" id="board-dice-shadow"></div>
+                <div class="board-dice-rig" id="board-dice-rig">
+                  <div class="board-dice-cube" id="board-dice-cube">
+                    <div class="dice-face dice-face--1" data-val="1"><span></span></div>
+                    <div class="dice-face dice-face--2" data-val="2"><span></span><span></span></div>
+                    <div class="dice-face dice-face--3" data-val="3"><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--4" data-val="4"><span></span><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--5" data-val="5"><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--6" data-val="6"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div class="board-dice-shadow" id="board-dice-shadow-2"></div>
+                <div class="board-dice-rig" id="board-dice-rig-2">
+                  <div class="board-dice-cube" id="board-dice-cube-2">
+                    <div class="dice-face dice-face--1" data-val="1"><span></span></div>
+                    <div class="dice-face dice-face--2" data-val="2"><span></span><span></span></div>
+                    <div class="dice-face dice-face--3" data-val="3"><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--4" data-val="4"><span></span><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--5" data-val="5"><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="dice-face dice-face--6" data-val="6"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accumulated Powers Dock Below Board (Online Power Mode only) -->
+        <div class="power-dock" id="power-dock" role="toolbar" aria-label="Tus poderes" hidden>
+          <button type="button" class="power-slot" id="btn-power-double" data-power="double" disabled aria-pressed="false" title="Doble: duplica el resultado de tu dado">
+            <span class="power-slot-ico" data-ico="powerDouble"></span>
+            <span class="power-slot-count" id="power-count-double" hidden>0</span>
+          </button>
+          <button type="button" class="power-slot" id="btn-power-shield" data-power="shield" disabled aria-pressed="false" title="Escudo: inmunidad contra capturas por 1 ronda">
+            <span class="power-slot-ico" data-ico="powerShield"></span>
+            <span class="power-slot-count" id="power-count-shield" hidden>0</span>
+          </button>
+          <button type="button" class="power-slot" id="btn-power-control" data-power="control" disabled aria-expanded="false" aria-controls="power-control-popover" title="Control: elige la cara exacta del dado (1–6)">
+            <span class="power-slot-ico" data-ico="powerControl"></span>
+            <span class="power-slot-count" id="power-count-control" hidden>0</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="hud-column hud-column--right" aria-label="Jugadores derecha">
+        <article class="player-card" id="hud-player-2" data-team="2"></article>
+        <article class="player-card" id="hud-player-3" data-team="3"></article>
+      </aside>
+    </div>
+
+    <!-- Meme Emote Popover Drawer -->
+    <div class="emote-popover studio-card" id="emote-popover" role="dialog" aria-label="Panel de emotes" hidden>
+      <div class="emote-tabs" id="emote-tabs" role="tablist"></div>
+      <div class="emote-grid" id="emote-grid" role="tabpanel"></div>
+    </div>
+
+    <!-- Online-Only Quick Chat Popover -->
+    <form class="chat-popover studio-card" id="chat-popover" role="dialog" aria-label="Chat de sala" hidden>
+      <input class="studio-input chat-input" id="input-chat-msg" type="text" maxlength="60" placeholder="Escribe un mensaje..." autocomplete="off">
+      <button type="submit" class="chat-send-btn" aria-label="Enviar mensaje" data-ico="send"></button>
+    </form>
+
+    <!-- Power Control Popover (Choose Exact Die Face 1-6, symmetric 200ms open/close) -->
+    <div class="power-control-popover studio-card" id="power-control-popover" role="dialog" aria-label="Elige el número del dado" hidden>
+      <span class="power-control-title">Elige tu dado</span>
+      <div class="power-control-grid" id="power-control-grid"></div>
+    </div>
+
+    <!-- Online-Only Player Interaction Popover (10 Throwables, symmetric 200ms open/close) -->
+    <div class="interact-popover studio-card" id="interact-popover" role="dialog" aria-label="Interactuar con jugador" hidden>
+      <div class="interact-header">
+        <span class="interact-target-dot" id="interact-target-dot"></span>
+        <span class="interact-title" id="interact-title">Interactuar</span>
+      </div>
+      <div class="interact-grid" id="interact-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: EXIT CONFIRMATION                                              -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-exit" role="dialog" aria-modal="true" aria-labelledby="modal-exit-title" hidden>
+    <div class="modal-card modal-card--compact studio-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modal-exit-title">¿Salir de la partida?</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-exit" data-ico="close" aria-label="Cerrar"></button>
+      </div>
+      <p class="modal-body-text">
+        Si vuelves al lobby ahora, se perderá el progreso actual de esta mesa.
+      </p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn-secondary" data-close-modal="modal-exit">Seguir jugando</button>
+        <button type="button" class="btn-danger" id="btn-confirm-exit">Salir al lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ONLINE ROOM (BACKEND-READY UI)                                 -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-online" role="dialog" aria-modal="true" aria-labelledby="modal-online-title" hidden>
+    <div class="modal-card studio-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modal-online-title">Sala online</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-online" data-ico="close" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="room-code-box">
+        <div>
+          <span class="field-label">Código de sala</span>
+          <div class="room-code-value" id="room-code-value">LDC-7K4X</div>
+        </div>
+        <div class="room-code-actions">
+          <button type="button" class="icon-pill icon-pill--compact" id="btn-copy-code">
+            <span class="ui-ico" data-ico="copy"></span>
+            <span>Copiar</span>
+          </button>
+          <button type="button" class="icon-pill icon-pill--compact" id="btn-regen-code" aria-label="Generar nuevo código">
+            <span class="ui-ico" data-ico="refresh"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Reglas de sala</span>
+        <div class="segmented-grid segmented-grid--2" id="online-ruleset-selector" role="radiogroup" aria-label="Tipo de partida online">
+          <button type="button" class="seg-btn is-selected" data-ruleset="classic" role="radio" aria-checked="true">
+            <span class="seg-title">Modo clásico</span>
+          </button>
+          <button type="button" class="seg-btn" data-ruleset="power" role="radio" aria-checked="false">
+            <span class="seg-title">Modo poder</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Bots en espacios libres</span>
+        <div class="segmented-grid segmented-grid--2" id="online-bots-selector" role="radiogroup" aria-label="Rellenar espacios libres con bots">
+          <button type="button" class="seg-btn is-selected" data-bots="1" role="radio" aria-checked="true">
+            <span class="seg-title">Con Bots IA</span>
+          </button>
+          <button type="button" class="seg-btn" data-bots="0" role="radio" aria-checked="false">
+            <span class="seg-title">Solo amigos</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-join-code">O únete con un código</label>
+        <div class="join-row">
+          <input class="studio-input" id="input-join-code" type="text" maxlength="8" placeholder="Ej: LDC-99AF" autocomplete="off">
+          <button type="button" class="btn-secondary btn-secondary--inline" id="btn-join-room">Unirse</button>
+        </div>
+      </div>
+
+      <div class="room-slots" id="room-slots"></div>
+
+      <button type="button" class="btn-primary" id="btn-start-online-sim">
+        <span>Entrar a la sala</span>
+        <span class="btn-primary-arrow" data-ico="arrowRight" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: RULES & CONTROLS (Clean Left-Aligned Copy)                     -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="modal-rules-title" hidden>
+    <div class="modal-card studio-card">
+      <div class="modal-header">
+        <div>
+          <span class="panel-eyebrow">Guía rápida</span>
+          <h2 class="modal-title" id="modal-rules-title">Reglas de Ludoco</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-rules" data-ico="close" aria-label="Cerrar"></button>
+      </div>
+
+      <ul class="rules-list">
+        <li>
+          <span class="rule-badge rule-badge--0">6</span>
+          <p class="rule-copy">Saca un <strong>6</strong> para salir de tu base y ganar un tiro extra. Tres 6 seguidos anulan el turno.</p>
+        </li>
+        <li>
+          <span class="rule-badge rule-badge--1">KO</span>
+          <p class="rule-copy">Aterriza sobre un rival fuera de zona segura para enviarlo a su base y ganar <strong>tiro extra</strong>.</p>
+        </li>
+        <li>
+          <span class="rule-badge rule-badge--2" data-ico="star"></span>
+          <p class="rule-copy">Las casillas con estrella y salidas de color son <strong>zonas seguras</strong>: nadie puede ser capturado ahí.</p>
+        </li>
+        <li>
+          <span class="rule-badge rule-badge--3" data-ico="crown"></span>
+          <p class="rule-copy">Lleva tus <strong>4 fichas</strong> hasta tu triángulo final con tiro exacto para reclamar la corona.</p>
+        </li>
+      </ul>
+
+      <div class="controls-strip">
+        <span><kbd>Espacio</kbd> Lanzar dado</span>
+        <span><kbd>1</kbd>–<kbd>4</kbd> Elegir ficha</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: 1ST PLACE WINNER CHOICE (3P/4P: SPECTATE OR LEAVE)             -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-first-place" role="dialog" aria-modal="true" aria-labelledby="first-place-title" hidden>
+    <div class="victory-card studio-card">
+      <div class="victory-trophy" data-ico="crown" aria-hidden="true"></div>
+      <span class="panel-eyebrow">1.º Lugar asegurado</span>
+      <h2 class="victory-title" id="first-place-title">¡Ganaste el trono!</h2>
+      <p class="victory-sub" id="first-place-sub">Los demás jugadores siguen peleando por el 2.º puesto.</p>
+      <div class="victory-actions">
+        <button type="button" class="btn-primary" id="btn-spectate-match">
+          <span>Ver el resto de la partida</span>
+          <span class="btn-primary-arrow" data-ico="arrowRight" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn-secondary" id="btn-first-place-exit">
+          <span>Salir al lobby</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: ONLINE REMATCH WAITING ROOM (HOST + READY SLOTS + INVITE CODE) -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="modal-rematch" role="dialog" aria-modal="true" aria-labelledby="rematch-modal-title" hidden>
+    <div class="modal-card studio-card">
+      <div class="modal-header">
+        <div>
+          <span class="panel-eyebrow">Revancha · Sala en espera</span>
+          <h2 class="modal-title" id="rematch-modal-title">Esperando jugadores</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="modal-rematch" data-ico="close" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="room-code-box">
+        <div>
+          <span class="field-label">Invitar a la revancha</span>
+          <div class="room-code-value" id="rematch-code-value">LDC-7K4X</div>
+        </div>
+        <div class="room-code-actions">
+          <button type="button" class="icon-pill icon-pill--compact" id="btn-rematch-copy">
+            <span class="ui-ico" data-ico="copy"></span>
+            <span>Copiar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="room-slots" id="rematch-slots"></div>
+
+      <p class="rematch-hint" id="rematch-hint">
+        El anfitrión podrá iniciar en cuanto al menos 1 jugador más confirme reinicio.
+      </p>
+
+      <div class="victory-actions">
+        <button type="button" class="btn-primary" id="btn-host-start-rematch" disabled>
+          <span>Iniciar nueva partida</span>
+          <span class="btn-primary-arrow" data-ico="arrowRight" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn-secondary" id="btn-rematch-leave">
+          <span>Salir al lobby</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- OVERLAY: FINAL PODIUM / MATCH OVER                                    -->
+  <!-- ===================================================================== -->
+  <div class="modal-backdrop" id="screen-victory" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+    <div class="victory-card studio-card">
+      <div class="victory-trophy" data-ico="trophy" aria-hidden="true"></div>
+      <h2 class="victory-title" id="victory-title">Podio final</h2>
+      <p class="victory-sub" id="victory-sub">Partida finalizada</p>
+
+      <div class="podium-ranking-list" id="podium-ranking-list"></div>
+      <div class="victory-stats" id="victory-stats"></div>
+
+      <div class="victory-actions">
+        <button type="button" class="btn-primary" id="btn-rematch">
+          <span>Reiniciar partida</span>
+          <span class="btn-primary-arrow" data-ico="refresh" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn-secondary" id="btn-victory-lobby">
+          <span>Volver al lobby</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GSAP 3 + CustomEase + MotionPathPlugin -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/CustomEase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/MotionPathPlugin.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
